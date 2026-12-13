@@ -1,13 +1,19 @@
+#define EXPR_INCLUDED
+
+#ifndef TYPES_INCLUDED
 #include "types.h"
+#endif
+
+#ifndef COMMANDS_INCLUDED
+#include "commands.h"
+#endif
 
 enum expr_option{
-	EXPR_CONSTANT,
-	EXPR_APPLY_PRODUCT,
-	EXPR_APPLY_SUM,
-	EXPR_PRIMITIVE_FUNC,
-	EXPR_OPERATION,
+	EXPR_APPLY,
+	EXPR_CONSTRUCT,
 	EXPR_VARIABLE,
-	EXPR_CONSTRUCT
+	EXPR_EXPAND,
+	EXPR_CONTRACT
 };
 
 typedef struct expr expr;
@@ -21,46 +27,26 @@ struct expr{
 	expr *parent;
 
 	union{
-		//EXPR_APPLY_PRODUCT
-		//EXPR_APPLY_SUM
+		//EXPR_APPLY
+		//EXPR_CONSTRUCT
 		struct{
-			expr *expr0;
 			union{
-				expr *expr1;
-				variable *target_variable;
+				//EXPR_APPLY
+				struct{
+					expr *applying_expr;
+				};
+				//EXPR_CONSTRUCT
+				struct{
+					type *constructing_type;
+				};
 			};
+			command_block *commands;
 		};
-		//EXPR_OPERATION
-		struct{
-			expr *expr0;
-			expr *expr1;
-			expr_operation *operation;
-		};
-		//EXPR_PRIMITIVE_FUNC
-		struct{
-			char *name;
-			expr_primitive_func *primitive;
-		};
-		//EXPR_CONSTANT
-		expr_constant *constant;
 		//EXPR_VARIABLE
-		variable *expr_variable;
+		variable *expr_var;
+		//EXPR_EXPAND
+		//EXPR_CONTRACT
+		expr *next_expr;
 	};
 };
-
-//TODO
-struct expr_operation{
-	char *text;
-};
-
-//TODO
-struct expr_primitive_func{
-
-};
-
-//TODO
-struct expr_constant{
-
-};
-
 

@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <assert.h>
 #include "dictionary.h"
 #include "types.h"
 #include "commands.h"
@@ -151,8 +152,57 @@ void parse_define(char **c, parse_context *context){
 	write_dictionary(definitions, identifier, new_definition, 0);
 }
 
-void parse_construct(char **c, parse_context *context){
+void parse_given(char **c, parse_context *context){
+	char *identifier;
+	variable *new_variable;
+	type *next_goal;
 
+	*c += strlen("given");
+	skip_whitespace(c);
+
+	if(!get_identifier(c, &identifier)){
+		fprintf(stderr, "Error: expected identifier\n");
+		exit(1);
+	}
+
+	if(read_dictionary(*(context->variables), identifier, 0)){
+		fprintf(stderr, "Error: variable already defined\n");
+		exit(1);
+	}
+
+	skip_whitespace(c);
+
+	if(**c != ';'){
+		fprintf(stderr, "Error: expected ';'\n");
+		exit(1);
+	}
+
+	if(context->option == PARSE_CONTEXT_CONSTRUCT){
+		if(context->goal->option != PRODUCT){
+			fprintf(stderr, "Error: wrong goal type for 'given'\n");
+			exit(1);
+		}
+	} else {
+		assert(context->option == PARSE_CONTEXT_CONSTRUCT);
+		if(context->goal->option != SUM){
+			fprintf(stderr, "Error: wrong goal type for 'given'\n");
+			exit(1);
+		}
+	}
+
+	next_goal = context->goal->output_type;
+	if(context->goal->input_name){
+		free(context->goal->input_name);
+	}
+	free_type(context->goal->input_type);
+	free(context->goal);
+	context->goal = next_goal;
+
+	new_variable = malloc(sizeof(variable));
+	new_variable->option = VARIABLE_USER_DEFINED;
+	new_variable->name = identifier;
+
+	write_dictionary(context->variables, identifier, new_variable, 0);
 }
 
 //extern int main2(int argc, char **argv);

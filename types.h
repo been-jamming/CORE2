@@ -1,3 +1,5 @@
+#define TYPES_INCLUDED
+
 enum type_option{
 	PRODUCT,
 	SUM,
