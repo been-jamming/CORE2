@@ -50,3 +50,5 @@ struct expr{
 	};
 };
 
+expr *parse_expr(char **c);
+

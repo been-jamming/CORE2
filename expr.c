@@ -84,3 +84,8 @@ expr *parse_expression_value(char **c){
 		return output;
 	}
 }
+
+expr *parse_expr(char **c){
+	return NULL;
+}
+

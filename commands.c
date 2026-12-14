@@ -5,6 +5,7 @@
 #include "dictionary.h"
 #include "types.h"
 #include "commands.h"
+#include "expr.h"
 
 parse_context *current_context;
 static parse_context *root_context;
@@ -177,13 +178,15 @@ void parse_given(char **c, parse_context *context){
 		exit(1);
 	}
 
+	++*c;
+
 	if(context->option == PARSE_CONTEXT_CONSTRUCT){
 		if(context->goal->option != PRODUCT){
 			fprintf(stderr, "Error: wrong goal type for 'given'\n");
 			exit(1);
 		}
 	} else {
-		assert(context->option == PARSE_CONTEXT_CONSTRUCT);
+		assert(context->option == PARSE_CONTEXT_APPLY);
 		if(context->goal->option != SUM){
 			fprintf(stderr, "Error: wrong goal type for 'given'\n");
 			exit(1);
@@ -203,6 +206,36 @@ void parse_given(char **c, parse_context *context){
 	new_variable->name = identifier;
 
 	write_dictionary(context->variables, identifier, new_variable, 0);
+}
+
+void parse_choose(char **c, parse_context *context){
+	char *identifier;
+	expr *chosen_expression;
+	type *next_goal;
+
+	*c += strlen("choose");
+	skip_whitespace(c);
+
+	chosen_expression = parse_expr(c);
+	if(!chosen_expression){
+		fprintf(stderr, "Error: expected expression\n");
+		exit(1);
+	}
+	
+	skip_whitespace(c);
+
+	if(**c != ';'){
+		fprintf(stderr, "Error: expected ';'\n");
+		exit(1);
+	}
+
+	++*c;
+
+	if(context->option == PARSE_CONTEXT_CONSTRUCT){
+		
+	} else {
+		assert(context->option == PARSE_CONTEXT_APPLY);
+	}
 }
 
 //extern int main2(int argc, char **argv);
